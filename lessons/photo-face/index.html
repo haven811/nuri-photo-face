@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 태블릿 가로 고정, 확대 방지 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>내 사진 꾸미기</title>
+
+  <!-- [시리즈 공통] 기본 스타일 -->
+  <link rel="stylesheet" href="../../common/styles/base.css" />
+  <!-- [차시 고유] 이 활동 스타일 -->
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- [시리즈 공통] Lottie 라이브러리 (외부 링크 없이 로컬 사용) -->
+  <script src="../../common/vendor/lottie.min.js"></script>
+</head>
+<body>
+  <!-- 세로 모드 안내 (가로 전용 콘텐츠) -->
+  <div id="rotate-notice" class="rotate-notice">
+    <div class="rotate-emoji">📱↺</div>
+    <p>태블릿을 가로로<br />돌려 주세요</p>
+  </div>
+
+  <div id="stage">
+
+    <!-- =======================================================
+         화면 1 : 사진 촬영
+    ======================================================== -->
+    <section id="screen-shoot" class="screen" aria-label="사진 촬영 화면">
+      <!-- 배경: 전면 카메라 영상 (거울 모드) -->
+      <video id="camera" class="camera-video" autoplay muted playsinline></video>
+      <!-- 촬영된 사진(정지 이미지) -->
+      <img id="captured-photo" class="captured-photo" alt="" hidden />
+
+      <!-- 좌상단: 햄버거 메뉴 -->
+      <img id="menu-btn-1" class="btn-img menu-btn" alt="메뉴" />
+
+      <!-- 우상단: 카운트다운 / 상태 원 -->
+      <div id="status-badge" class="status-badge" hidden>3</div>
+
+      <!-- 우중앙: 카메라(촬영) 버튼.
+           촬영하면 이 버튼이 camera_re(재촬영) 이미지로 바뀝니다. -->
+      <img id="camera-btn" class="btn-img camera-btn" alt="사진 찍기" />
+
+      <!-- 우하단: 완료 버튼 (촬영 후 표시) → 누르면 사진 저장 후 꾸미기 화면으로 -->
+      <img id="complete-btn-1" class="btn-img complete-btn" alt="완료" hidden />
+
+      <!-- 좌하단: 메인 캐릭터 (Lottie) -->
+      <div id="char-shoot" class="character"></div>
+    </section>
+
+    <!-- =======================================================
+         화면 2 : 사진 꾸미기
+    ======================================================== -->
+    <section id="screen-decorate" class="screen" aria-label="사진 꾸미기 화면">
+      <!-- 사진 위에 그리기/스티커/롤러를 합성하는 캔버스 -->
+      <canvas id="decorate-canvas" class="decorate-canvas"></canvas>
+
+      <!-- 좌상단: 햄버거 메뉴 -->
+      <img id="menu-btn-2" class="btn-img menu-btn" alt="메뉴" />
+
+      <!-- 우상단: 상태 원 (재촬영 카운트다운 등) -->
+      <div id="status-badge-2" class="status-badge" hidden>3</div>
+
+      <!-- 우중앙: 재촬영 버튼 (누르면 화면1로 돌아가 다시 촬영) -->
+      <img id="recam-btn" class="btn-img camera-btn" alt="다시 찍기" />
+
+      <!-- 우하단: 완료 버튼 (꾸미기 1개 이상 진행 시 등장) → 정답 피드백 + 활동 종료 -->
+      <img id="complete-btn-2" class="btn-img complete-btn" alt="완료" hidden />
+
+      <!-- 도구 선택 시 뜨는 노란 말풍선 팔레트 (펜 색/스티커/롤러 공통) -->
+      <div id="palette" class="palette" hidden>
+        <div id="palette-items" class="palette-items"></div>
+        <div class="palette-tail"></div>
+      </div>
+
+      <!-- 하단 중앙: 도구 상자 (펜 / 롤러 / 스티커 / 쓰레기통) -->
+      <div id="toolbar" class="toolbar">
+        <img class="btn-img tool" data-tool="pencil"  alt="펜" />
+        <img class="btn-img tool" data-tool="roller"  alt="롤러" />
+        <img class="btn-img tool" data-tool="sticker" alt="스티커" />
+        <img class="btn-img tool" data-tool="trash"   alt="지우기" />
+      </div>
+
+      <!-- 좌하단: 메인 캐릭터 (Lottie) -->
+      <div id="char-decorate" class="character"></div>
+    </section>
+
+    <!-- 쓰레기통: 초기화 확인 오버레이 -->
+    <div id="confirm-overlay" class="confirm-overlay" hidden>
+      <div class="confirm-box">
+        <img id="confirm-icon" class="confirm-icon" alt="" />
+        <p class="confirm-text">꾸민 그림을<br />모두 지울까요?</p>
+        <div class="confirm-actions">
+          <button id="confirm-yes" class="confirm-btn yes">네</button>
+          <button id="confirm-no"  class="confirm-btn no">아니요</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 활동 종료(eop) 연출: 전체 화면 딤드 + 캐릭터 애니메이션 -->
+    <div id="eop-overlay" class="eop-overlay" hidden>
+      <div id="eop-anim" class="eop-anim"></div>
+    </div>
+
+  </div>
+
+  <!-- [차시 고유] 메인 스크립트 (ES 모듈) -->
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

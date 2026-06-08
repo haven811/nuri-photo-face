@@ -1,0 +1,6 @@
+# 에디터/도구 설정
+.claude/
+
+# OS 부산물
+Thumbs.db
+.DS_Store
