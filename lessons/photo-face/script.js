@@ -89,6 +89,7 @@ const state = {
   busy: false,             // 카운트다운 중 중복 입력 방지
   photo: null,             // 캡처된 사진 캔버스 (꾸미기 배경으로 사용)
   currentTool: null,       // 화면2에서 현재 선택된 도구
+  toolSelection: { pencil: 0, sticker: 0, roller: 0 }, // 도구별 마지막 선택한 팔레트 항목
   decorated: false,        // 꾸미기를 1개 이상 진행했는지
   directiveStarted: false, // 지시문 음원이 시작됐는지
   finishing: false,        // 활동 종료(완료) 연출 진행 중인지 (중복 방지)
@@ -125,6 +126,10 @@ engine.onChange = () => {
   state.decorated = true;
   el.completeBtn2.hidden = false;
 };
+
+// 캔버스를 터치하기 시작하면 팔레트 창을 닫는다(꾸밀 영역을 가리지 않도록)
+// — 선택된 도구 아이콘의 노란 테두리는 그대로 유지된다
+engine.onInteractStart = () => { el.palette.hidden = true; };
 
 /* =============================================================
  * 화면2 : 도구 상자 + 말풍선 팔레트
@@ -169,7 +174,9 @@ function selectTool(tool) {
 
   const items = PALETTE_BUILDERS[tool]();
   openPalette(items, tool);
-  pickPaletteItem(0, items);   // 첫 항목 자동 선택 → 바로 사용 가능
+  // 이 도구에서 마지막으로 골랐던 항목을 그대로 다시 선택(처음이면 0번)
+  const lastIdx = state.toolSelection[tool] ?? 0;
+  pickPaletteItem(lastIdx, items);
 }
 
 // 도구 선택 해제 (꾸미기 화면 진입/재촬영 시 초기화)
@@ -202,11 +209,12 @@ function openPalette(items, tool) {
   positionPaletteTail(tool);
 }
 
-// 팔레트 항목 선택 (현재 선택 항목 강조 + 엔진에 반영)
+// 팔레트 항목 선택 (현재 선택 항목 강조 + 엔진에 반영 + 마지막 선택 기억)
 function pickPaletteItem(idx, items) {
   Array.from(el.paletteItems.children).forEach((c, i) =>
     c.classList.toggle("is-picked", i === idx));
   items[idx].onPick();
+  if (state.currentTool) state.toolSelection[state.currentTool] = idx; // 다음에 다시 열 때 복원
 }
 
 // 말풍선 꼬리를 선택된 도구 아이콘의 가운데로 이동

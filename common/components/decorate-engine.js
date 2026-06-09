@@ -43,6 +43,10 @@ export class DecorateEngine {
     // (예: 1개 이상 꾸미면 완료 버튼 보여주기)
     this.onChange = null;
 
+    // 캔버스를 터치하기 "시작"할 때 1회 호출되는 콜백
+    // (예: 그리기 시작하면 팔레트 창 닫기)
+    this.onInteractStart = null;
+
     this._bindPointer();
   }
 
@@ -88,6 +92,9 @@ export class DecorateEngine {
     if (!this.mode) return;
     e.preventDefault();
     const p = this._pt(e);
+
+    // 캔버스를 터치하기 시작 → 팔레트 닫기 등 (1회)
+    if (typeof this.onInteractStart === "function") this.onInteractStart();
 
     if (this.mode === "sticker") {
       this._stamp(this.stickerImg, p, this.s.stickerSize);   // 한 번 터치 = 스티커 1개
